@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MLRITM - Anvaya Student Portal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#f7f7f7;color:#343a40;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:213px;background:#450044;color:white;overflow-y:auto;z-index:1000;transition:.25s}
+.logo{height:65px;display:flex;align-items:center;padding:0 28px;font-size:27px;font-weight:bold;cursor:pointer}
+.logo img{width:43px;height:43px;object-fit:contain;margin-right:8px}
+.menu{padding:12px 12px 30px}
+.menu-item{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 14px;border-radius:6px;color:white;cursor:pointer;font-size:13px;font-weight:600;margin-bottom:7px}
+.menu-item:hover,.menu-item.active{background:#89518d}
+.menu-left{display:flex;align-items:center;gap:14px}
+.menu-left i{width:18px;text-align:center}
+.arrow{font-size:12px}
+.menu-item.open .arrow{transform:rotate(90deg)}
+.submenu{display:none;margin:-3px 0 8px 24px;padding-left:21px;border-left:1px solid #ffffff20}
+.submenu.show{display:block}
+.submenu-item{min-height:40px;display:flex;align-items:center;padding:8px 0;color:white;cursor:pointer;font-size:12px;font-weight:600}
+.submenu-item:hover,.submenu-item.active{color:#ff704f}
+.main{margin-left:213px;min-height:100vh;transition:.25s}
+.topbar{height:48px;background:#ff3030;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 28px;color:white;position:sticky;top:0;z-index:500}
+.breadcrumb{display:flex;align-items:center;gap:13px;font-size:16px;font-weight:bold}
+.hamburger{cursor:pointer}
+.profile-area{position:relative}
+.profile-pic{width:37px;height:37px;border-radius:50%;border:3px solid white;background:#e4eaf0;display:flex;align-items:center;justify-content:center;color:#450044;cursor:pointer;overflow:hidden}
+.profile-pic img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-dropdown{position:absolute;right:0;top:44px;width:290px;background:#f0f3f9;color:#333;border:1px solid #ccc;border-radius:5px;box-shadow:0 5px 15px #0002;display:none;z-index:1500}
+.profile-dropdown.show{display:block}
+.profile-info{display:flex;align-items:center;padding:15px;gap:12px}
+.profile-avatar{width:65px;height:65px;border-radius:4px;background:#d5e2ed;display:flex;align-items:center;justify-content:center;font-size:34px}
+.profile-link{padding:12px 17px;color:#009aca;cursor:pointer;text-decoration:underline}
+.profile-link:hover{background:#e2e9f4}
+.content{padding:15px 19px;min-height:calc(100vh - 48px);background:white}
+.page-title{font-size:21px;color:#24465c;margin-bottom:15px}
+.panel{border:1px solid #ddd;border-radius:5px;background:white;box-shadow:0 5px 12px #00000012;margin-bottom:22px;overflow:hidden}
+.panel-heading{padding:12px;font-size:16px;font-weight:bold;border-bottom:1px solid #ddd}
+.panel-body{padding:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#073b91;color:white;text-align:left;padding:9px 10px}
+td{padding:9px 10px;border-bottom:1px solid #eee}
+tbody tr:nth-child(odd){background:#eaf0f4}
+tbody tr:nth-child(even){background:white}
+.table-wrap{padding:15px;overflow-x:auto}
+.blue-btn{background:#35a9d4;color:white;border:0;padding:9px 15px;border-radius:4px;cursor:pointer}
+.alert{background:#f8d7da;border:1px solid #edbfc4;color:#702a30;border-radius:5px;padding:18px 15px;font-size:13px}
+.info-alert{background:#e9f5ff;border:1px solid #a4c9e4;padding:18px;border-radius:8px;color:#28506d}
+.blue-heading{background:#073b91;color:white;padding:8px;font-weight:bold}
+.card-grid{display:grid;grid-template-columns:2fr 1fr;gap:22px}
+.shortcut{height:58px;border:1px solid #ddd;border-radius:9px;display:flex;align-items:center;box-shadow:0 5px 10px #0002;overflow:hidden;cursor:pointer;background:white;transition:.2s}
+.shortcut:hover{transform:translateY(-2px)}
+.shortcut-icon{height:100%;width:62px;display:flex;align-items:center;justify-content:center;color:#111;font-size:24px}
+.shortcut strong{flex:1;text-align:center}
+.modal-overlay{position:fixed;inset:0;background:#0008;z-index:3000;display:none;align-items:flex-start;justify-content:center;padding:35px 12px;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal-box{width:100%;max-width:995px;background:#edf2f8;border-radius:8px;overflow:hidden;box-shadow:0 8px 25px #0004;margin:auto}
+.modal-header{height:55px;background:#ff3939;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:21px;font-weight:bold}
+.modal-close{background:none;border:none;color:#ffbcbc;font-size:30px;cursor:pointer}
+.modal-content{padding:20px;min-height:300px}
+.modal-footer{height:28px;border-top:1px solid #d8dfe6}
+.semester-select{border-radius:20px;font-size:16px;font-weight:bold;padding:5px 10px;background:#f4f4f4}
+.attendance-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:20px}
+.attendance-card{background:#f8f9fa;border:1px solid #d7dce1;border-radius:8px;box-shadow:0 8px 13px #0002;min-height:170px;overflow:hidden}
+.attendance-card h2{text-align:center;font-size:22px;padding:20px 5px 8px;color:#3b4149}
+.attendance-value{text-align:center;font-size:24px;font-weight:bold;margin:20px}
+.attendance-subject-table{margin:20px;width:calc(100% - 40px)}
+.attendance-subject-table th{background:#e7f1ef;color:#343a40;text-align:center;font-size:15px}
+.results-modal .modal-box{max-width:1030px;background:#edf2f8}
+.results-modal .modal-content{padding:20px;max-height:calc(100vh - 130px);overflow-y:auto}
+.results-student-info,.results-summary-box{background:#f8f9fa;border:1px solid #d3dce6;border-radius:9px;padding:16px;margin-bottom:15px;font-size:14px;font-weight:600}
+.results-student-info{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr;gap:12px;line-height:23px;align-items:start}
+.results-student-info .student-name{grid-column:1/-1;font-size:20px}
+.results-summary-box{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:center}
+.results-degree{margin:0 0 15px;border-radius:4px;font-size:16px;background:white;padding:5px}
+.results-document{background:white;border:1px solid #d3dce6;border-radius:10px;overflow:hidden;margin-bottom:20px;color:#111;box-shadow:0 5px 10px #00000012}
+.results-document-heading{padding:14px 12px;font-size:17px;font-weight:800;line-height:27px;color:#111;border-bottom:1px solid #999}
+.results-document table{width:100%;border-collapse:collapse;table-layout:auto;font-size:14px}
+.results-document th{background:#f4f6f8;color:#111;border:1px solid #dfe3e6;padding:10px 8px;text-align:left;font-weight:800;line-height:22px}
+.results-document td{border:1px solid #e0e4e7;padding:12px 9px;color:#111;font-weight:500;line-height:21px;text-align:left}
+.results-document tbody tr:nth-child(even){background:#e7f2f0}
+.results-document tbody tr:nth-child(odd){background:white}
+.results-document .subject-name{min-width:220px}
+.results-document .memo-summary{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:12px;border:1px solid #dfe3e6}
+.results-document .memo-summary div{padding:12px 5px;border-right:1px solid #dfe3e6;font-weight:bold;font-size:13px;background:#e7f2f0}
+.results-document .memo-summary strong{display:block;padding:8px 2px 0;font-size:16px;background:white}
+.results-document .semester-heading{padding:8px 0;font-size:17px;font-weight:bold}
+.results-print{float:right;background:#f4f7fb;border:1px solid #3475ae;color:#356b9c;padding:10px 16px;border-radius:9px;cursor:pointer;font-weight:bold;margin-bottom:10px}
+.profile-top{display:grid;grid-template-columns:225px 1fr;gap:13px;margin-bottom:12px}
+.profile-photo-box{height:225px;background:#9bdcf5;border:1px solid #74c3e2;border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 12px #0002}
+.profile-photo-placeholder{width:175px;height:175px;border-radius:50%;background:#e8f3f8;display:flex;align-items:center;justify-content:center;font-size:90px;color:#34566d;border:5px solid white;overflow:hidden}
+.profile-photo-placeholder img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-yellow{background:#fff29a;border:1px solid #e2d77d;border-radius:9px;padding:20px;box-shadow:0 7px 12px #0002;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.profile-yellow label,.profile-fields label{display:block;font-weight:bold;margin-bottom:4px;color:#111}
+.profile-yellow input,.profile-fields input{width:100%;background:#eee;border:1px solid #999;font-weight:bold;color:#222}
+.profile-tabs{display:flex;flex-wrap:wrap;gap:4px;border:1px solid #ddd;border-radius:12px 12px 0 0;padding:12px 15px 0;background:white}
+.profile-tab{border:0;background:white;color:#009fe3;font-weight:bold;padding:13px 17px;cursor:pointer;border-radius:20px 20px 0 0}
+.profile-tab.active{background:#a8d9e8;color:#111}
+.profile-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:15px}
+.profile-tab-content{border:1px solid #ddd;border-top:0;border-radius:0 0 10px 10px;margin-bottom:20px}
+@media(max-width:750px){
+.sidebar{width:65px}.logo{padding:0 12px;font-size:18px}.logo span{display:none}
+.menu-item{padding:0 10px}.menu-left{gap:0}.menu-left span,.arrow{display:none}
+.submenu{display:none!important}.main{margin-left:65px}
+.breadcrumb{font-size:11px;gap:6px}.content{padding:10px}
+.card-grid{grid-template-columns:1fr}.attendance-grid{grid-template-columns:1fr}
+.results-student-info{grid-template-columns:1fr 1fr}.results-summary-box{grid-template-columns:1fr}
+.results-document{overflow-x:auto}.results-document table{min-width:850px}
+.results-document .memo-summary{min-width:700px}.profile-top{grid-template-columns:1fr}
+.profile-yellow,.profile-fields{grid-template-columns:1fr 1fr}
+.modal-overlay{padding:10px}.modal-content{padding:12px}
+}
+.login-page{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:linear-gradient(#0002,#0003),url('campus.jpg') center center/cover no-repeat}
+.login-card{width:410px;max-width:calc(100vw - 32px);min-height:535px;padding:30px 50px 28px;border-radius:34px;background:rgba(25,25,25,.62);backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);box-shadow:0 12px 38px #0004;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center}
+.login-logo{width:103px;height:103px;object-fit:contain;border-radius:50%;background:#fff;padding:8px;margin:0 auto 22px}
+.login-card h1{font-size:32px;line-height:38px;font-weight:700;letter-spacing:.3px;margin:0 0 14px;color:#fff}
+.login-college{font-size:17px;color:#e6e6e6;margin-bottom:34px}
+.login-form{width:100%;display:flex;flex-direction:column;align-items:center}
+.login-field{width:100%;height:44px;background:#eaf0ff;border-radius:13px;display:flex;align-items:center;padding:0 14px;margin-bottom:20px;color:#68717c;gap:12px}
+.login-field>i{font-size:17px;flex:0 0 auto}
+.login-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#111;font-size:16px;height:100%}
+.login-field input::placeholder{color:#68717c;opacity:1}
+.login-eye{border:0;background:transparent;color:#68717c;font-size:18px;cursor:pointer;padding:4px}
+.login-submit{width:210px;height:45px;border:0;border-radius:14px;background:linear-gradient(110deg,#287df4,#1760d9);color:white;font-size:16px;font-weight:700;cursor:pointer;margin:20px 0 28px}
+.login-submit:hover{filter:brightness(1.08)}
+.login-forgot{border:0;background:transparent;color:#eee;font-size:16px;cursor:pointer;white-space:nowrap}
+.login-forgot:hover{text-decoration:underline}
+.login-powered{position:fixed;right:26px;bottom:24px;padding:10px 14px;border-radius:9px;background:#333b;color:#fff;font-size:16px}
+.login-powered strong{color:#75aaff}
+.portal-app{display:none;min-height:100vh}
+@media(max-width:520px){.login-card{min-height:510px;padding:28px 28px;border-radius:27px}.login-logo{width:90px;height:90px}.login-card h1{font-size:29px}.login-powered{right:12px;bottom:12px;font-size:13px}}
+</style>
+</head>
+<body>
+
+<section class="login-page" id="loginPage">
+<div class="login-card">
+<img class="login-logo" src="mlritmlgo.png" alt="MLRITM Logo">
+<h1>WELCOME</h1>
+<div class="login-college">MLRITM</div>
+<form class="login-form" onsubmit="event.preventDefault();login()">
+<label class="login-field">
+<i class="fa-solid fa-user"></i>
+<input id="loginUsername" type="text" value="" placeholder="Enter Student ID" autocomplete="username" required>
+</label>
+<label class="login-field">
+<i class="fa-solid fa-lock"></i>
+<input id="loginPassword" type="password" value="" placeholder="Enter Password" autocomplete="current-password" required>
+<button class="login-eye" type="button" onclick="toggleLoginPassword()" aria-label="Show or hide password"><i id="loginEyeIcon" class="fa-solid fa-eye"></i></button>
+</label>
+<button class="login-submit" type="submit">Log In</button>
+</form>
+<button class="login-forgot" type="button" onclick="forgotLogin()">Forgot Password / Unlock Account</button>
+</div>
+<div class="login-powered">Powered by <strong>OrgMaker</strong></div>
+</section>
+
+<div class="portal-app" id="portalApp">
+<aside class="sidebar" id="sidebar">
+<div class="logo" onclick="openPage('Home')" title="MLRITM Home">
+<img src="mlritmlgo.png" alt="MLRITM College Logo"><span>MLRITM</span>
+</div>
+<div class="menu">
+<div class="menu-item" onclick="openPage('My Profile',this)"><div class="menu-left"><i class="fa-solid fa-user"></i><span>My Profile</span></div></div>
+<div class="menu-item" onclick="toggleMenu(this)"><div class="menu-left"><i class="fa-solid fa-money-bill"></i><span>Student Fee</span></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+<div class="submenu"><div class="submenu-item" onclick="openPage('Fee Pay',this)">Fee Pay</div></div>
+<div class="menu-item" onclick="toggleMenu(this)"><div class="menu-left"><i class="fa-solid fa-book-open"></i><span>Academics</span></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+<div class="submenu"><div class="submenu-item" onclick="openPage('Academic Calendar',this)">Academic Calendar</div></div>
+<div class="menu-item" onclick="toggleMenu(this)"><div class="menu-left"><i class="fa-solid fa-laptop-code"></i><span>Quiz</span></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+<div class="submenu"><div class="submenu-item" onclick="openPage('Student Test',this)">Student Test</div></div>
+<div class="menu-item" onclick="toggleMenu(this)"><div class="menu-left"><i class="fa-solid fa-display"></i><span>Student</span></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+<div class="submenu">
+<div class="submenu-item" onclick="openPage('RC Registration',this)">RC Registration</div>
+<div class="submenu-item" onclick="openPage('Course Registration',this)">Course Registration</div>
+</div>
+<div class="menu-item" onclick="toggleMenu(this)"><div class="menu-left"><i class="fa-solid fa-handshake"></i><span>Student Services</span></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+<div class="submenu"><div class="submenu-item" onclick="openPage('My Service Requests',this)">My Service Requests</div></div>
+<div class="menu-item" onclick="toggleMenu(this)"><div class="menu-left"><i class="fa-solid fa-user-gear"></i><span>Feedback</span></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+<div class="submenu"><div class="submenu-item" onclick="openPage('Feedback',this)">Feedback</div></div>
+<div class="menu-item" onclick="toggleMenu(this)"><div class="menu-left"><i class="fa-regular fa-rectangle-list"></i><span>Exam</span></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+<div class="submenu">
+<div class="submenu-item" onclick="openPage('Condonation Fee',this)">Condonation Fee</div>
+<div class="submenu-item" onclick="openPage('Exam Registration',this)">Exam Registration</div>
+<div class="submenu-item" onclick="openPage('Hall Ticket',this)">Hall Ticket</div>
+</div>
+<div class="menu-item" onclick="openPage('Grievance',this)"><div class="menu-left"><i class="fa-solid fa-triangle-exclamation"></i><span>Grievance</span></div></div>
+<div class="menu-item" onclick="toggleMenu(this)"><div class="menu-left"><i class="fa-solid fa-file-invoice-dollar"></i><span>College Fee Payment</span></div><i class="fa-solid fa-chevron-right arrow"></i></div>
+<div class="submenu"><div class="submenu-item" onclick="openPage('Tuition Fee',this)">Tuition Fee</div></div>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div class="breadcrumb">
+<i class="fa-solid fa-bars hamburger" onclick="toggleSidebar()"></i>
+<span>Welcome 237Y1A66A4 - NUTHI SAI ADITYA</span>
+<i class="fa-solid fa-caret-right"></i><span id="breadcrumbPage">Home</span>
+</div>
+<div class="profile-area">
+<div class="profile-pic" onclick="toggleProfile()"><img src="adityamlr.JPG" alt="My Photo"></div>
+<div class="profile-dropdown" id="profileDropdown">
+<div class="profile-info">
+<div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+<div><b>237Y1A66A4 - NUTHI SAI ADITYA</b><br><small>237Y1A66A4@mlritm.ac.in</small></div>
+</div>
+<div class="profile-link" onclick="openPage('My Profile')">Profile</div>
+<div class="profile-link" onclick="openPage('Change Password')">Change Password</div>
+<div class="profile-link" onclick="logout()">Logout</div>
+</div>
+</div>
+</header>
+<section class="content" id="content"></section>
+</main>
+
+<div class="modal-overlay" id="attendanceModal" onclick="closeModalOutside(event,'attendanceModal')">
+<div class="modal-box">
+<div class="modal-header"><span>Attendance</span><button class="modal-close" onclick="closeModal('attendanceModal')">&times;</button></div>
+<div class="modal-content">
+<select class="semester-select" onchange="updateAttendance()"><option>BT2308</option><option>BT2307</option><option>BT2306</option><option>BT2305</option><option>BT2304</option></select>
+<div class="attendance-grid">
+<div class="attendance-card"><h2>Overall Attendance</h2><div class="attendance-value" id="attendanceValue">0.00%</div></div>
+<div class="attendance-card">
+<h2>Subject Wise Attendance</h2>
+<table class="attendance-subject-table"><thead><tr><th></th><th>December, 2026</th><th>Cumulative</th></tr></thead>
+<tbody><tr><td>Total</td><td id="attendanceMonth">0 / 0 (0.00)</td><td id="attendanceCumulative">0 / 0 (0.00)</td></tr></tbody></table>
+</div>
+</div>
+</div><div class="modal-footer"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="midMarksModal" onclick="closeModalOutside(event,'midMarksModal')">
+<div class="modal-box">
+<div class="modal-header"><span>Mid Marks</span><button class="modal-close" onclick="closeModal('midMarksModal')">&times;</button></div>
+<div class="modal-content">
+<div class="results-student-info">
+<div class="student-name">NUTHI SAI ADITYA</div>
+<div><strong>Roll No:</strong> 237Y1A66A4</div>
+<div><strong>Program:</strong> B.Tech.</div>
+<div><strong>Branch:</strong> COMPUTER SCIENCE AND ENGINEERING (AI & ML)</div>
+</div>
+<select class="semester-select"><option>BT2308</option><option>BT2307</option><option>BT2306</option><option>BT2305</option></select>
+<p style="margin-top:20px">No mid marks are available for this semester.</p>
+</div><div class="modal-footer"></div>
+</div>
+</div>
+
+<div class="modal-overlay results-modal" id="resultsModal" onclick="closeModalOutside(event,'resultsModal')">
+<div class="modal-box">
+<div class="modal-header"><span>Results</span><button class="modal-close" onclick="closeModal('resultsModal')">&times;</button></div>
+<div class="modal-content">
+<button class="results-print" onclick="printResults()"><i class="fa-solid fa-print"></i> Print</button>
+<div style="clear:both"></div>
+<div class="results-student-info">
+<div class="student-name">NUTHI SAI ADITYA</div>
+<div><strong>Roll No:</strong> 237Y1A66A4</div>
+<div><strong>Program:</strong> B.Tech.</div>
+<div><strong>Branch:</strong> COMPUTER SCIENCE AND ENGINEERING (AI & ML)</div>
+<div><strong>Semester:</strong> BT2308</div>
+</div>
+<div class="results-summary-box">
+<div><strong>CGPA:</strong> 9.52</div>
+<div><strong>Credits Earned:</strong> 120</div>
+<div><strong>Overall Backlogs:</strong> 0</div>
+</div>
+<select class="results-degree"><option>B.Tech.</option></select>
+<div id="resultsPopupContent"></div>
+</div><div class="modal-footer"></div>
+</div>
+</div>
+</div>
+
+<script>
+function login(){
+const username=document.getElementById("loginUsername").value.trim();
+const password=document.getElementById("loginPassword").value;
+const correctUsername="237y1a66a4";
+const correctPassword="Aditya@098";
+if(username===correctUsername && password===correctPassword){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("portalApp").style.display="block";
+openPage("Home");
+}else{
+alert("Invalid ID or Password. Please enter the correct login details.");
+document.getElementById("loginPassword").value="";
+document.getElementById("loginPassword").focus();
+}
+}
+function toggleLoginPassword(){
+const input=document.getElementById("loginPassword");
+const icon=document.getElementById("loginEyeIcon");
+const show=input.type==="password";
+input.type=show?"text":"password";
+icon.className=show?"fa-solid fa-eye-slash":"fa-solid fa-eye";
+}
+function forgotLogin(){alert("Please contact the college administration to reset your password or unlock your account.")}
+
+function toggleMenu(el){
+const sub=el.nextElementSibling;
+const open=sub.classList.contains("show");
+document.querySelectorAll(".submenu").forEach(x=>x.classList.remove("show"));
+document.querySelectorAll(".menu-item").forEach(x=>x.classList.remove("open","active"));
+if(!open){sub.classList.add("show");el.classList.add("open","active")}
+}
+function toggleSidebar(){
+const s=document.getElementById("sidebar"),m=document.querySelector(".main");
+if(s.style.width==="0px"){s.style.width="213px";m.style.marginLeft="213px"}
+else{s.style.width="0px";m.style.marginLeft="0px"}
+}
+function toggleProfile(){document.getElementById("profileDropdown").classList.toggle("show")}
+document.addEventListener("click",e=>{if(!e.target.closest(".profile-area"))document.getElementById("profileDropdown").classList.remove("show")});
+function logout(){if(confirm("Are you sure you want to logout?")){document.getElementById("portalApp").style.display="none";document.getElementById("loginPage").style.display="flex";document.getElementById("loginPassword").value="";document.getElementById("loginUsername").value=""}}
+function openModal(id){document.getElementById(id).classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function closeModalOutside(e,id){if(e.target.id===id)closeModal(id)}
+function openAttendance(){openModal("attendanceModal")}
+function openMidMarks(){openModal("midMarksModal")}
+function openResults(){
+["attendanceModal","midMarksModal"].forEach(closeModal);
+document.getElementById("breadcrumbPage").textContent="Results";
+renderResultsPopup();
+openModal("resultsModal");
+}
+function updateAttendance(){
+document.getElementById("attendanceValue").textContent="0.00%";
+document.getElementById("attendanceMonth").textContent="0 / 0 (0.00)";
+document.getElementById("attendanceCumulative").textContent="0 / 0 (0.00)";
+}
+function openPage(page,element){
+document.getElementById("breadcrumbPage").textContent=page;
+document.getElementById("profileDropdown").classList.remove("show");
+["attendanceModal","midMarksModal","resultsModal"].forEach(closeModal);
+if(element){document.querySelectorAll(".submenu-item,.menu-item").forEach(s=>s.classList.remove("active"));element.classList.add("active")}
+let html="";
+switch(page){
+case "Home":html=homePage();break;
+case "Attendance":openAttendance();return;
+case "Mid Marks":openMidMarks();return;
+case "Results":openResults();return;
+case "My Profile":html=profilePage();break;
+case "Change Password":html=passwordPage();break;
+case "Fee Pay":html=receiptPage();break;
+case "Academic Calendar":html=calendarPage();break;
+case "Student Test":html=studentTestPage();break;
+case "Course Registration":html=courseRegistrationPage();break;
+case "RC Registration":html=rcRegistrationPage();break;
+case "My Service Requests":html=servicePage();break;
+case "Feedback":html=feedbackPage();break;
+case "Condonation Fee":html=condonationPage();break;
+case "Exam Registration":html=examRegistrationPage();break;
+case "Hall Ticket":html=hallTicketPage();break;
+case "Grievance":html=grievancePage();break;
+case "Tuition Fee":html=tuitionPage();break;
+case "Mentoring":html=mentoringPage();break;
+case "Fee Balance":html=feeBalancePage();break;
+default:html=`<div class="panel"><div class="panel-heading">${page}</div><div class="panel-body">No information available.</div></div>`;
+}
+document.getElementById("content").innerHTML=html;
+}
+
+function homePage(){
+return `
+<div class="panel"><div class="panel-body"><span style="background:#00475c;color:white;padding:6px;border-radius:3px">Notifications</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin-bottom:16px">
+${[
+["Attendance","fa-clipboard-check","#11c1df"],
+["Mid Marks","fa-clipboard-list","#cfa1d4"],
+["Results","fa-award","#198754"],
+["Mentoring","fa-people-group","#ffc107"],
+["Fee Balance","fa-money-bill-transfer","#dc3545"]
+].map(x=>`<div class="shortcut" onclick="openPage('${x[0]}')"><div class="shortcut-icon" style="background:${x[2]}"><i class="fa-solid ${x[1]}"></i></div><strong style="color:${x[2]}">${x[0]}</strong></div>`).join("")}
+</div>
+<div style="display:grid;grid-template-columns:1fr 1.55fr;gap:22px;margin-bottom:22px">
+<div style="height:145px;background:#69beb2;border-radius:8px;padding:12px;color:#315e59;box-shadow:0 8px 12px #0002">
+Holidays
+<div style="display:flex;justify-content:space-between;margin-top:20px;color:white;font-size:13px;line-height:23px"><div>CHRISTMAS<br>BOXING DAY</div><div style="text-align:right"><b>25-12-2026<br>26-12-2026</b></div></div>
+</div>
+<div style="height:145px;background:#d1a2d5;border-radius:8px;padding:12px;position:relative;color:#674c70">My Courses
+<i class="fa-solid fa-book-open-reader" style="position:absolute;bottom:20px;left:45%;font-size:58px;color:#f3d5b7"></i>
+</div>
+</div>
+<div class="panel"><div class="panel-heading">Time Table</div><div class="table-wrap"><table><tbody>${["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map(d=>`<tr><td style="text-align:center">${d}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
+const resultSemesters=[
+{title:"I Year - I Semester",exam:"January 2024",sgpa:"7.55",credits:"20.00 / 20.00",totalCredits:"20.00 / 20.00",backlogs:"0",totalBacklogs:"0",subjects:[
+["2210001","MATRIX ALGEBRA AND CALCULUS","January 2024",30,"B+",7,4,"P"],
+["2210008","APPLIED PHYSICS","January 2024",33,"B+",7,4,"P"],
+["2210010","ENGLISH FOR SKILL ENHANCEMENT","January 2024",27,"B+",7,2,"P"],
+["2210501","PROGRAMMING FOR PROBLEM SOLVING","January 2024",27,"B",6,3,"P"],
+["2210518","ELEMENTS OF COMPUTER SCIENCE AND ENGINEERING","January 2024",49,"O",10,1,"P"],
+["2210021","ENVIRONMENTAL SCIENCE","January 2024",84,"A+",9,0,"P"],
+["2210071","APPLIED PHYSICS LABORATORY","January 2024",40,"O",10,1.5,"P"],
+["2210073","ENGLISH LANGUAGE AND COMMUNICATION SKILLS LABORATORY","January 2024",34,"A+",9,1,"P"],
+["2210372","ENGINEERING WORKSHOP","January 2024",28,"A",8,2.5,"P"],
+["2210571","PROGRAMMING FOR PROBLEM SOLVING LABORATORY","January 2024",34,"A+",9,1,"P"]
+]},
+{title:"I Year - II Semester",exam:"July 2024",sgpa:"8.20",credits:"20.00 / 20.00",totalCredits:"40.00 / 40.00",backlogs:"0",totalBacklogs:"0",subjects:[
+["2220002","DIFFERENTIAL EQUATIONS AND VECTOR CALCULUS","July 2024",31,"B+",7,4,"P"],
+["2220009","ENGINEERING CHEMISTRY","July 2024",37,"A+",9,4,"P"],
+["2220201","BASIC ELECTRICAL ENGINEERING","July 2024",34,"A",8,2,"P"],
+["2220401","BASICS OF ELECTRONIC DEVICES AND CIRCUITS","July 2024",32,"B+",7,2,"P"],
+["2220072","ENGINEERING CHEMISTRY LABORATORY","July 2024",38,"O",10,1,"P"],
+["2220271","BASIC ELECTRICAL ENGINEERING LABORATORY","July 2024",33,"O",10,1,"P"],
+["2220371","ENGINEERING DRAWING PRACTICE","July 2024",32,"B+",7,3,"P"],
+["2220572","DATA STRUCTURES LABORATORY","July 2024",35,"O",10,2,"P"],
+["2220575","IT WORK SHOP","July 2024",29,"A+",9,1,"P"]
+]},
+{title:"II Year - I Semester",exam:"December 2024",sgpa:"7.95",credits:"20.00 / 20.00",totalCredits:"60.00 / 60.00",backlogs:"0",totalBacklogs:"0",subjects:[
+["2230005","MATHEMATICS AND STATISTICAL FOUNDATIONS","December 2024",38,"A",8,4,"P"],
+["2230022","GENDER SENSITIZATION","December 2024",98,"O",10,0,"P"],
+["2230506","SOFTWARE ENGINEERING","December 2024",31,"A",8,4,"P"],
+["2230507","DISCRETE MATHEMATICS","December 2024",23,"B+",7,3,"P"],
+["2230509","OPERATING SYSTEMS","December 2024",34,"A",8,3,"P"],
+["2230510","OOPS THROUGH JAVA","December 2024",27,"B+",7,3,"P"],
+["2230576","OOPS THROUGH JAVA LAB","December 2024",37,"O",10,1,"P"],
+["2230577","OPERATING SYSTEMS LAB","December 2024",36,"O",10,1,"P"],
+["2230583","SKILL DEVELOPMENT COURSE (DATA VISUALIZATION-R PROGRAMMING/POWER BI)","December 2024",34,"A+",9,1,"P"]
+]},
+{title:"II Year - II Semester",exam:"June 2025",sgpa:"8.45",credits:"20.00 / 20.00",totalCredits:"80.00 / 80.00",backlogs:"0",totalBacklogs:"0",subjects:[
+["2240503","PYTHON PROGRAMMING","June 2025",35,"A",8,3,"P"],
+["2240504","DATABASE MANAGEMENT SYSTEMS","June 2025",39,"A+",9,3,"P"],
+["2240516","ARTIFICIAL INTELLIGENCE","June 2025",34,"A",8,3,"P"],
+["2246201","COMPUTER SYSTEM ARCHITECTURE","June 2025",38,"A",8,2,"P"],
+["2246702","AUTOMATA THEORY & LANGUAGE PROCESSORS","June 2025",22,"B+",7,4,"P"],
+["2240023","CONSTITUTION OF INDIA","June 2025",78,"A",8,0,"P"],
+["2240573","PYTHON PROGRAMMING LABORATORY","June 2025",39,"O",10,1,"P"],
+["2240574","DATABASE MANAGEMENT SYSTEMS LABORATORY","June 2025",40,"O",10,1,"P"],
+["2240584","SKILL DEVELOPMENT COURSE (NODEJS/REACTJS/DJANGO)","June 2025",40,"O",10,1,"P"],
+["2240591","REAL TIME RESEARCH PROJECT/FIELD BASED PROJECT","June 2025",45,"O",10,2,"P"]
+]},
+{title:"III Year - I Semester",exam:"November 2025",sgpa:"9.23",credits:"20.00 / 20.00",totalCredits:"100.00 / 100.00",backlogs:"0",totalBacklogs:"0",subjects:[
+["2250101","AIR AND NOISE POLLUTION CONTROL","Nov-2025",38,"A+",9,3,"P"],
+["2250511","DESIGN AND ANALYSIS OF ALGORITHMS","Nov-2025",37,"A+",9,3,"P"],
+["2250512","COMPUTER NETWORKS","Nov-2025",39,"A+",9,3,"P"],
+["2250513","DEVOPS","Nov-2025",34,"A+",9,3,"P"],
+["2250514","MACHINE LEARNING","Nov-2025",35,"A+",9,3,"P"],
+["2250024","INTELLECTUAL PROPERTY RIGHTS","Nov-2025",90,"O",10,1,"P"],
+["2250074","ADVANCED ENGLISH COMMUNICATION SKILLS LABORATORY","Nov-2025",35,"O",10,1,"P"],
+["2250578","COMPUTER NETWORKS LAB","Nov-2025",36,"A",8,1,"P"],
+["2250580","MACHINE LEARNING LAB","Nov-2025",37,"B+",7,1,"P"],
+["2250592","INTERNSHIP","Nov-2025",0,"O",10,1,"P"]
+]},
+{title:"III Year - II Semester",exam:"April 2026",sgpa:"9.45",credits:"20.00 / 20.00",totalCredits:"120.00 / 120.00",backlogs:"0",totalBacklogs:"0",subjects:[
+["2260016","BUSINESS ECONOMICS AND FINANCIAL ANALYSIS","Apr-2026",36,"A+",9,3,"P"],
+["2260102","REMOTE SENSING & GIS","Apr-2026",37,"A+",9,3,"P"],
+["2260524","WEB TECHNOLOGIES","Apr-2026",35,"A",8,3,"P"],
+["2260543","SOFT COMPUTING","Apr-2026",35,"A+",9,3,"P"],
+["2260546","DATA SCIENCE","Apr-2026",37,"A+",9,3,"P"],
+["2260585","SKILL DEVELOPMENT COURSE (UI DESIGN-FLUTTER)","Apr-2026",36,"A+",9,1,"P"],
+["2260587","WEB TECHNOLOGIES LAB","Apr-2026",37,"O",10,1,"P"],
+["2260593","INDUSTRY ORIENTED MINI PROJECT","Apr-2026",0,"O",10,2,"P"],
+["2266673","SOFT COMPUTING LAB","Apr-2026",35,"A+",9,1,"P"]
+]}
+];
+
+function renderResultsPopup(){
+const container=document.getElementById("resultsPopupContent");
+container.innerHTML=resultSemesters.map(s=>`
+<div class="results-document">
+<div class="results-document-heading">
+Marri Laxman Reddy Institute of Technology and Management
+<div>237Y1A66A4 - NUTHI SAI ADITYA</div>
+<div class="semester-heading">${s.title}</div>
+</div>
+<table><thead><tr>
+<th>Course<br>Code</th><th>Course Name</th><th>Month<br>Year</th>
+<th>Int<br>Marks</th><th>Grade</th><th>Grade<br>Points</th><th>Credits</th><th>Result</th>
+</tr></thead><tbody>
+${s.subjects.map(r=>`<tr><td>${r[0]}</td><td class="subject-name">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td></tr>`).join("")}
+</tbody></table>
+<div class="memo-summary">
+<div>SGPA<strong>${s.sgpa}</strong></div>
+<div>CREDITS<strong>${s.credits}</strong></div>
+<div>CREDITS (TOTAL)<strong>${s.totalCredits}</strong></div>
+<div>BACKLOGS<strong>${s.backlogs}</strong></div>
+<div>BACKLOGS (TOTAL)<strong>${s.totalBacklogs}</strong></div>
+</div>
+</div>`).join("");
+}
+
+function printResults(){
+const results=document.getElementById("resultsPopupContent");
+if(!results||!results.innerHTML.trim()){alert("No result data available to print.");return}
+const w=window.open("","_blank");
+if(!w){alert("Please allow popups to print the results.");return}
+w.document.open();
+w.document.write(`<!DOCTYPE html><html><head><title>Student Results</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;padding:15px}
+.results-document{margin-bottom:25px;border:1px solid #999;overflow:hidden}
+.results-document-heading{font-weight:bold;font-size:14px;line-height:22px;padding:10px}
+.semester-heading{font-size:15px}table{width:100%;border-collapse:collapse;font-size:10px}
+th,td{border:1px solid #999;padding:7px 5px;text-align:left;overflow-wrap:anywhere}
+th{background:#f4f6f8!important;color:#111;font-weight:bold}
+tbody tr:nth-child(even){background:#e7f2f0!important}
+.memo-summary{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
+.memo-summary div{border:1px solid #ddd;padding:8px 3px;font-size:9px;font-weight:bold;background:#e7f2f0}
+.memo-summary strong{display:block;padding-top:6px;font-size:12px;background:white}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<h2 style="text-align:center">STUDENT RESULTS</h2>
+<p><b>NUTHI SAI ADITYA</b> | Roll No: 237Y1A66A4 | Program: B.Tech.</p>
+${results.innerHTML}
+<script>window.onload=function(){setTimeout(function(){window.focus();window.print()},500)};<\/script>
+</body></html>`);
+w.document.close();
+}
+
+function profilePage(){
+return `
+<h3 class="page-title">My Profile</h3>
+<div class="profile-top">
+<div class="profile-photo-box"><div class="profile-photo-placeholder"><img src="adityamlr.jpg" alt="My Profile Photo"></div></div>
+<div class="profile-yellow">
+${profileInputs([
+["H.T No","237Y1A66A4"],["Student Name","NUTHI SAI ADITYA"],
+["Display Text","237Y1A66A4 - NUTHI SAI ADITYA"],
+["Official Email","237Y1A66A4@mlritm.ac.in"],
+["Student Mobile",""],["Parent Name",""],["Parent Email",""],["Father Mobile",""]
+])}
+</div></div>
+<div class="profile-tab-content">
+<div class="profile-tabs">
+${["Basic Info","Academic Info","Addresses","Family","Education Qualification","Entrance Exam Details","Extra Curricular"].map((x,i)=>`<button class="profile-tab ${i===0?"active":""}" onclick="showProfileTab(${i},this)">${x}</button>`).join("")}
+</div>
+<div id="profileTabContent" class="profile-fields">${profileBasicFields()}</div>
+</div>`;
+}
+function profileInputs(data){return data.map(x=>`<div><label>${x[0]}</label><input readonly value="${x[1]}"></div>`).join("")}
+function profileBasicFields(){return profileInputs([
+["Student Mail ID",""],["Father Name",""],["Mother Name",""],["Mother Mobile",""],
+["Gender",""],["Date of Birth",""],["Blood Group",""],["Nationality","Indian"],
+["Religion",""],["Caste Name",""],["Reservation Category",""],["Sub Caste Name",""],
+["Is PH",""],["PH Type",""],["IsLocal",""],["IsMinority",""],["Is Urban",""],
+["Is EBC",""],["Parent Income","0.00"],["Need Scribe",""],["UID No",""],
+["UID Enroll No",""],["Parent Profession",""],["Marks of Identification-1",""],
+["Marks of Identification-2",""],["Mother Tongue",""],["Status","Active"]
+])}
+function showProfileTab(tab,button){
+document.querySelectorAll(".profile-tab").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+const data=[
+[["Student Mail ID",""],["Father Name",""],["Mother Name",""],["Mother Mobile",""],["Gender",""],["Date of Birth",""],["Blood Group",""],["Nationality","Indian"],["Religion",""],["Caste Name",""],["Reservation Category",""],["Sub Caste Name",""],["Is PH",""],["PH Type",""],["IsLocal",""],["IsMinority",""],["Is Urban",""],["Is EBC",""],["Parent Income","0.00"],["Need Scribe",""],["UID No",""],["UID Enroll No",""],["Parent Profession",""],["Marks of Identification-1",""],["Marks of Identification-2",""],["Mother Tongue",""],["Status","Active"]],
+[["Roll Number","237Y1A66A4"],["Program","B.Tech."],["Branch","Computer Science and Engineering (AI & ML)"],["Semester","BT2308"],["Institution","MLRITM"]],
+[["Permanent Address",""],["Communication Address",""],["City",""],["State",""],["Pincode",""]],
+[["Father Name",""],["Mother Name",""],["Father Mobile",""],["Mother Mobile",""],["Parent Email",""]],
+[["Qualification","B.Tech."],["Institution","MLRITM"],["University",""],["Year",""]],
+[["Exam Name",""],["Hall Ticket Number",""],["Rank",""],["Year",""]],
+[["Activity",""],["Achievement",""],["Details",""]]
+];
+document.getElementById("profileTabContent").innerHTML=profileInputs(data[tab]);
+}
+
+function receiptPage(){return `<div class="panel"><div class="panel-heading">Fee Pay</div><div class="table-wrap"><table><thead><tr><th>Receipt Number</th><th>Receipt Date</th><th>Student</th><th>Amount</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>`}
+function calendarPage(){return `<div class="panel"><div class="panel-heading">Academic Calendar</div><div class="table-wrap"><table><thead><tr><th>Academic Year</th><th>Title</th><th>Days</th><th>Status</th></tr></thead><tbody><tr><td>2026</td><td>B.Tech Academic Calendar 2026-27</td><td>180</td><td>Active</td></tr></tbody></table></div></div>`}
+function studentTestPage(){return `<div class="panel"><div class="panel-body"><select><option>BT2308</option></select></div><div class="table-wrap"><table><thead><tr><th>Course</th><th>Test Type</th><th>Test Name</th><th>Appeared On</th><th>Marks</th></tr></thead><tbody></tbody></table></div></div>`}
+function courseRegistrationPage(){return `<div class="panel"><div class="panel-body"><div class="alert">Course registration is not open for this semester.</div></div></div>`}
+function rcRegistrationPage(){return `<div class="panel"><div class="panel-body"><p><b>Released Semesters:</b> 1,3,5,7 &nbsp; <b>Fee Per Subject:</b> 3000.00</p><br><div class="alert">No RC eligible subjects are available for registration.</div></div></div>`}
+function servicePage(){return `<div class="panel"><div class="panel-heading">My Service Requests</div><div class="table-wrap"><table><thead><tr><th>Request No</th><th>Roll No</th><th>Student Name</th><th>Service Category</th><th>Fee Amount</th><th>Applied On</th><th>Status</th></tr></thead><tbody><tr><td>2026/1008</td><td>237Y1A66A4</td><td>NUTHI SAI ADITYA</td><td>New ID Card</td><td>500</td><td>03-12-2026</td><td>New</td></tr></tbody></table></div></div>`}
+function feedbackPage(){return `<div class="panel"><div class="panel-body"><label>Feedback Cycle</label><br><br><select><option>Select a feedback cycle</option><option>Faculty Feedback</option><option>Course Feedback</option></select></div></div>`}
+function condonationPage(){return `<div class="panel"><div class="panel-heading">Condonation Fee Payment</div><div class="table-wrap"><table><thead><tr><th>Exam</th><th>Description</th><th>Total Amount</th></tr></thead><tbody></tbody></table></div><div class="panel-body"><button class="blue-btn" disabled>Pay</button> <button class="blue-btn" onclick="openPage('Home')">Cancel</button></div></div><div class="panel"><div class="blue-heading">Receipts</div><div class="panel-body">No previous successful condonation payments found.</div></div>`}
+function examRegistrationPage(){return `<h3 class="page-title">Exam Registration</h3><div class="panel"><div class="panel-body"><div class="info-alert"><b>No courses available for registration</b><p style="margin-top:10px">There are no pending or eligible courses for examinations currently open for registration.</p></div></div></div>`}
+function hallTicketPage(){return `<div class="panel"><div class="panel-heading">Hall Ticket</div><div class="panel-body"></div></div>`}
+function passwordPage(){return `<h3 class="page-title">Change Password</h3><div class="panel"><div class="panel-body" style="max-width:450px"><label>Current Password</label><br><input type="password" style="width:100%"><br><br><label>New Password</label><br><input type="password" style="width:100%"><br><br><label>Confirm Password</label><br><input type="password" style="width:100%"><br><br><button class="blue-btn" onclick="alert('Demo only: password is not changed.')">Update Password</button></div></div>`}
+function grievancePage(){return `<div class="panel"><div class="panel-heading">Grievance</div><div class="panel-body"><label>Subject</label><br><input style="width:100%"><br><br><label>Description</label><br><textarea style="width:100%;height:130px"></textarea><br><br><button class="blue-btn" onclick="alert('Demo only: grievance not submitted.')">Submit</button></div></div>`}
+function tuitionPage(){return `<div class="panel"><div class="panel-heading">Tuition Fee</div><div class="panel-body"><div class="alert">Tuition fee information is not available in this demo.</div></div></div>`}
+function mentoringPage(){return `<div class="panel"><div class="panel-heading">Mentoring Details</div><div class="panel-body"><div class="info-alert">Mentor information is not available in this demo.</div></div></div>`}
+function feeBalancePage(){return `<div class="panel"><div class="panel-heading">Fee Balance</div><div class="panel-body"><div class="info-alert">Fee balance information is not available in this demo.</div></div></div>`}
+</script>
+</body>
+</html>
